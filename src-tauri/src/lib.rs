@@ -315,6 +315,28 @@ fn set_autostart(enabled: bool, app: tauri::AppHandle) -> Result<bool, String> {
     Ok(enabled)
 }
 
+/// The keyboard comes up dark after a cold boot, so re-send the last lighting this app applied.
+/// Retries because the USB device may not be enumerated yet when we autostart.
+fn restore_lighting() {
+    std::thread::spawn(|| {
+        let state = load_state();
+        let (Some(cfg), Some("app")) = (state.lighting, state.lighting_source.as_deref()) else {
+            return;
+        };
+        for _ in 0..10 {
+            let res = {
+                let _guard = KB884L_IO.lock().unwrap_or_else(|p| p.into_inner());
+                apply_lighting(&cfg)
+            };
+            if res.is_ok() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(3));
+        }
+        record_packet("kb884l", "ERR", "state", "Couldn't restore lighting at startup".to_string(), &[]);
+    });
+}
+
 pub fn run() {
     tauri::Builder::default()
         // A login launch (XDG entry and systemd unit can both fire) stays in the tray.
@@ -338,6 +360,7 @@ pub fn run() {
                     sync_session_unit(app, enabled);
                 }
             }
+            restore_lighting();
             // The window starts hidden (tauri.conf.json) to avoid a flash on login.
             if !std::env::args().any(|a| a == HIDDEN_ARG) {
                 show_main_window(app.handle());
