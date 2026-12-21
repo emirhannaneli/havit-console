@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.1](https://github.com/emirhannaneli/havit-console/compare/v0.9.0...v0.9.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* restore saved keyboard lighting when the app starts ([19fa884](https://github.com/emirhannaneli/havit-console/commit/19fa884dfc77dfc5672aea0251834dbb8ee0d794))
+* restore saved keyboard lighting when the app starts ([e245f54](https://github.com/emirhannaneli/havit-console/commit/e245f54e2a6d9c938f6259074a7da4c1e5122844))
+
 ## [0.9.0](https://github.com/emirhannaneli/havit-console/compare/v0.8.0...v0.9.0) (2026-11-20)
 
 
